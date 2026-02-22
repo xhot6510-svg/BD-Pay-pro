@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BD Pay Pro - Universal Payment</title>
+    <style>
+        :root { --primary: #006a4e; --secondary: #f42a41; --white: #ffffff; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg); margin: 0; padding: 0; color: #1e293b; }
+        .hidden { display: none !important; }
+
+        /* Auth Section */
+        #authSection { height: 100vh; background: linear-gradient(135deg, var(--primary) 0%, #064e3b 100%); display: flex; align-items: center; justify-content: center; }
+        .auth-card { background: white; padding: 35px; border-radius: 30px; width: 85%; max-width: 400px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); text-align: center; border-bottom: 6px solid var(--secondary); }
+        .auth-btn { background: var(--primary); color: white; border: none; padding: 15px; width: 100%; border-radius: 12px; font-weight: bold; cursor: pointer; font-size: 18px; margin-top: 10px; }
+
+        /* Dashboard Header */
+        .header { background: linear-gradient(to bottom, var(--primary), #065f46); color: white; padding: 40px 20px 80px; border-bottom-left-radius: 40px; border-bottom-right-radius: 40px; }
+        .balance-card { background: rgba(255,255,255,0.2); backdrop-filter: blur(15px); padding: 20px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.3); margin-top: 15px; text-align: center; }
+
+        /* Main Menu Grid */
+        .services { background: white; margin: -50px 20px 20px; border-radius: 25px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 25px 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.05); text-align: center; }
+        .service-item span { display: block; font-size: 11px; font-weight: 700; margin-top: 5px; color: #475569; }
+
+        /* List Styling */
+        .section-title { padding: 0 25px; font-size: 17px; font-weight: 800; color: #0f172a; margin: 25px 0 10px; border-left: 5px solid var(--secondary); margin-left: 20px; }
+        .mfs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 20px 100px; }
+        .mfs-card { background: white; padding: 15px 5px; border-radius: 15px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border: 1px solid #f1f5f9; cursor: pointer; }
+        .mfs-card b { font-size: 12px; display: block; margin-top: 5px; }
+
+        /* Modal & Forms */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-content { background: white; width: 90%; max-width: 380px; padding: 25px; border-radius: 25px; text-align: center; max-height: 90vh; overflow-y: auto; }
+        input, select { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #cbd5e1; border-radius: 10px; box-sizing: border-box; }
+
+        /* Navigation */
+        .nav-bar { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #e2e8f0; }
+        .nav-btn { background: none; border: none; color: #64748b; font-size: 11px; font-weight: bold; }
+
+        /* Admin Dashboard */
+        #adminPanel { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #f1f5f9; z-index: 3000; padding: 20px; overflow-y: auto; box-sizing: border-box; }
+        .admin-card { background: white; padding: 15px; border-radius: 15px; margin-bottom: 12px; border-left: 6px solid var(--primary); font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<div id="authSection">
+    <div class="auth-card">
+        <div style="background:var(--primary); width:50px; height:50px; border-radius:50%; margin:0 auto 15px; border:3px solid var(--secondary); display:flex; align-items:center; justify-content:center; color:white; font-size:25px;">🇧🇩</div>
+        <h2 id="authTitle">BD Pay লগইন</h2>
+        <input type="number" id="uPhone" placeholder="ফোন নম্বর">
+        <input type="password" id="uPass" placeholder="পাসওয়ার্ড">
+        <button class="auth-btn" onclick="handleAuth()">চালিয়ে যান</button>
+        <p style="font-size:12px; color:#64748b; cursor:pointer;" onclick="toggleAuth()" id="authSwitch">অ্যাকাউন্ট নেই? <b>রেজিস্ট্রেশন করুন</b></p>
+    </div>
+</div>
+
+<div id="mainApp" class="hidden">
+    <div class="header">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b style="font-size:18px;">BD PAY PRO</b>
+            <div id="displayPhone" style="font-size:11px; opacity:0.8;">01XXXXXXXXX</div>
+        </div>
+        <div class="balance-card">
+            <span style="font-size:12px;">বর্তমান ব্যালেন্স</span>
+            <h1>৳ <span id="balanceVal">5250</span>.00</h1>
+        </div>
+    </div>
+
+    <div class="services">
+        <div onclick="openModal('addMoneyModal')">📥<span>Add Money</span></div>
+        <div onclick="alert('শীঘ্রই আসছে')">💎<span>Drive</span></div>
+        <div onclick="alert('শীঘ্রই আসছে')">📱<span>Recharge</span></div>
+        <div onclick="window.open('https://wa.me/01339061938')">💬<span>Support</span></div>
+    </div>
+
+    <div class="section-title">অ্যাড মানি গেটওয়ে (Deposit)</div>
+    <div class="mfs-grid">
+        <div class="mfs-card" onclick="openAddMoney('bKash')"><span style="color:#e2136e; font-weight:900;">B</span><b>bKash</b></div>
+        <div class="mfs-card" onclick="openAddMoney('Nagad')"><span style="color:#f7941d; font-weight:900;">N</span><b>Nagad</b></div>
+        <div class="mfs-card" onclick="openAddMoney('Rocket')"><span style="color:#8c3494; font-weight:900;">R</span><b>Rocket</b></div>
+        <div class="mfs-card" onclick="openAddMoney('Upay')"><span style="color:#00adef; font-weight:900;">U</span><b>Upay</b></div>
+        <div class="mfs-card" onclick="openAddMoney('CellFin')"><span style="color:#004a99; font-weight:900;">C</span><b>CellFin</b></div>
+        <div class="mfs-card" onclick="openAddMoney('mCash')"><span style="color:#ed1c24; font-weight:900;">M</span><b>mCash</b></div>
+    </div>
+
+    <div class="section-title">উত্তোলন মেথড (Withdraw)</div>
+    <div class="mfs-grid">
+        <div class="mfs-card" onclick="openWithdraw('bKash')"><span style="color:#e2136e; font-weight:900;">B</span><b>bKash</b></div>
+        <div class="mfs-card" onclick="openWithdraw('Nagad')"><span style="color:#f7941d; font-weight:900;">N</span><b>Nagad</b></div>
+        <div class="mfs-card" onclick="openWithdraw('IBBL')">🏦<b>IBBL</b></div>
+        <div class="mfs-card" onclick="openWithdraw('DBBL')">🏦<b>DBBL</b></div>
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-btn" style="color:var(--primary)" onclick="location.reload()">🏠<br>হোম</button>
+        <button class="nav-btn" onclick="window.open('https://wa.me/01339061938')">💬<br>সাপোর্ট</button>
+        <button class="nav-btn" onclick="adminAccess()">👤<br>অ্যাডমিন</button>
+    </div>
+</div>
+
+<div id="addMoneyModal" class="modal">
+    <div class="modal-content">
+        <h3 id="depHeader" style="color:var(--primary)">Add Money</h3>
+        <p style="background:#f1f5f9; padding:10px; border-radius:10px; font-size:14px;">পার্সোনাল নম্বর: <b>01921790792</b></p>
+        <input type="number" id="depAmt" placeholder="টাকার পরিমাণ (১০০ - ২৫০০০)">
+        <input type="text" id="depTrx" placeholder="ট্রানজাকশন আইডি (TrxID)">
+        <button class="auth-btn" onclick="submitDep()">রিকোয়েস্ট পাঠান</button>
+        <p onclick="closeAll()" style="color:var(--secondary); cursor:pointer; font-weight:bold; margin-top:10px;">বন্ধ করুন</p>
+    </div>
+</div>
+
+<div id="withdrawModal" class="modal">
+    <div class="modal-content">
+        <h3 id="wHeader" style="color:var(--primary)">Withdraw</h3>
+        <select id="wType">
+            <option value="Personal">Personal (পার্সোনাল)</option>
+            <option value="Agent">Agent (এজেন্ট)</option>
+        </select>
+        <input type="number" id="wAmt" placeholder="টাকার পরিমাণ">
+        <input type="number" id="wPh" placeholder="অ্যাকাউন্ট নম্বর">
+        <input type="password" id="wPin" placeholder="সিকিউরিটি পিন">
+        <button class="auth-btn" onclick="submitWith()">উইথড্র রিকোয়েস্ট পাঠান</button>
+        <p onclick="closeAll()" style="color:var(--secondary); cursor:pointer; font-weight:bold; margin-top:10px;">বন্ধ করুন</p>
+    </div>
+</div>
+
+<div id="adminPanel">
+    <h2 style="text-align: center; color: var(--primary);">Admin Panel</h2>
+    <div class="admin-card">
+        <b>ব্যালেন্স সরাসরি অ্যাড</b><br>
+        <input type="number" id="admAddAmt" placeholder="টাকা" style="width:70%;">
+        <button class="auth-btn" style="width:25%; padding:10px; margin:0;" onclick="manualAdd()">Add</button>
+    </div>
+    <div id="reqContainer">
+        <p style="text-align:center; color:gray;">কোনো পেন্ডিং রিকোয়েস্ট নেই</p>
+    </div>
+    <button class="auth-btn" style="background:#64748b;" onclick="document.getElementById('adminPanel').style.display='none'">ব্যাক</button>
+</div>
+
+<script>
+    let balance = 5250;
+    let userPhone = "";
+    let isLogin = true;
+
+    function toggleAuth() {
+        isLogin = !isLogin;
+        document.getElementById('authTitle').innerText = isLogin ? "BD Pay লগইন" : "BD Pay রেজিস্ট্রেশন";
+    }
+
+    function handleAuth() {
+        const ph = document.getElementById('uPhone').value;
+        if(ph.length >= 10) {
+            userPhone = ph;
+            document.getElementById('displayPhone').innerText = ph;
+            document.getElementById('authSection').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+        } else { alert("সঠিক মোবাইল নম্বর দিন!"); }
+    }
+
+    function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+    function closeAll() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+    
+    function openAddMoney(method) {
+        document.getElementById('depHeader').innerText = method + " (Deposit)";
+        openModal('addMoneyModal');
+    }
+
+    function openWithdraw(method) {
+        document.getElementById('wHeader').innerText = method + " (Withdraw)";
+        openModal('withdrawModal');
+    }
+
+    function addRequest(type, amount, details) {
+        const container = document.getElementById('reqContainer');
+        if(container.innerHTML.includes("কোনো পেন্ডিং")) container.innerHTML = "";
+        const div = document.createElement('div');
+        div.className = "admin-card";
+        div.innerHTML = `
+            <b>ইউজার:</b> ${userPhone}<br>
+            <b>টাইপ:</b> ${type} | <b>৳${amount}</b><br>
+            <small>${details}</small><br>
+            <div style="margin-top:10px;">
+                <button onclick="approve(this, ${amount}, '${type}')" style="background:green; color:white; border:none; padding:8px 12px; border-radius:5px;">Approve</button>
+                <button onclick="this.parentElement.parentElement.remove()" style="background:red; color:white; border:none; padding:8px 12px; border-radius:5px; margin-left:5px;">Reject</button>
+            </div>`;
+        container.prepend(div);
+    }
+
+    function approve(btn, amt, type) {
+        if(type === "ডিপোজিট") {
+            balance += parseInt(amt);
+            alert("ডিপোজিট সফল!");
+        } else {
+            if(balance >= amt) { balance -= parseInt(amt); alert("উইথড্র সফল!"); }
+            else { alert("ব্যালেন্স নেই!"); return; }
+        }
+        document.getElementById('balanceVal').innerText = balance;
+        btn.parentElement.parentElement.remove();
+    }
+
+    function submitDep() {
+        let a = document.getElementById('depAmt').value;
+        let t = document.getElementById('depTrx').value;
+        let method = document.getElementById('depHeader').innerText;
+        if(a >= 100 && t) { addRequest("ডিপোজিট", a, `মেথড: ${method} | TrxID: ${t}`); alert("রিকোয়েস্ট পাঠানো হয়েছে!"); closeAll(); }
+        else { alert("টাকা এবং TrxID সঠিকভাবে দিন!"); }
+    }
+
+    function submitWith() {
+        let a = document.getElementById('wAmt').value;
+        let n = document.getElementById('wPh').value;
+        let method = document.getElementById('wHeader').innerText;
+        if(a >= 100 && n) { addRequest("উইথড্র", a, `মেথড: ${method} | নম্বর: ${n}`); alert("উইথড্র রিকোয়েস্ট পাঠানো হয়েছে!"); closeAll(); }
+        else { alert("সব তথ্য দিন!"); }
+    }
+
+    function adminAccess() { if(prompt("অ্যাডমিন পিন:") === "pops123") document.getElementById('adminPanel').style.display='block'; }
+    function manualAdd() { 
+        let a = document.getElementById('admAddAmt').value;
+        if(a) { balance += parseInt(a); document.getElementById('balanceVal').innerText = balance; alert("ব্যালেন্স অ্যাড হয়েছে!"); }
+    }
+</script>
+
+</body>
+</html>
